@@ -1,0 +1,32 @@
+@font-face {
+    font-family: 'Gilroy-Bold';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gilroy-Bold'), url("/vendor/ad27dcdac2292212.woff") format('woff');
+}
+@font-face {
+    font-family: 'Gilroy-Heavy';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gilroy-Heavy'), url("/vendor/91e1c4e10413eca9.woff") format('woff');
+}
+@font-face {
+    font-family: 'Gilroy-Light';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gilroy-Light'), url("/vendor/721cce3a6196f2c1.woff") format('woff');
+}
+@font-face {
+    font-family: 'Gilroy-Medium';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gilroy-Medium'), url("/vendor/e7bacf57be0267b2.woff") format('woff');
+}
+@font-face {
+    font-family: 'Gilroy-Regular';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Gilroy-Regular'), url("/vendor/612fdb426d6ecf42.woff") format('woff');
+}
+
+

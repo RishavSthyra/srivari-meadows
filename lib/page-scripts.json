@@ -1,0 +1,18 @@
+{
+  "home": [
+    "/vendor/8c616cf0125970d4.js",
+    "/vendor/9ea06b477b4f90d0.js",
+    "/vendor/ecb5728d020d6e91.js",
+    "/vendor/13cf11a4182d0bc5.js",
+    "/vendor/9d0a8103adb713c6.js",
+    "/js/cores.js",
+    "/js/meadow.js",
+    "/js/home-inline-1.js"
+  ],
+  "privacy": [
+    "/vendor/8c616cf0125970d4.js",
+    "/vendor/9ea06b477b4f90d0.js",
+    "/js/privacy-inline-1.js"
+  ],
+  "thanks": []
+}
