@@ -1,0 +1,30 @@
+STATUS: Next.js integration implemented locally. The user's deployed web app URL
+and server secret are read from the ignored local environment. Production needs
+the new website code deployed and the same private variables on the hosting platform.
+
+1. Open the supplied Srivari Meadows Google Sheet, then Extensions > Apps Script.
+   In a new/empty project, paste Code.gs and save. If the project already contains
+   code, do not overwrite it: share that code for review first.
+2. Choose setup from the function dropdown and click Run. Review and approve
+   Google's access request as the sheet owner. This creates the header row in an
+   empty Sheet1 and a private secret, but does not submit any sample leads.
+3. Deploy > New deployment > Web app. Set Execute as: Me, Who has access: Anyone.
+   Deploy, authorize if prompted, and copy the Web app URL ending in /exec.
+   The spreadsheet itself should remain private; do not enable public editing.
+4. Configure the /exec URL in WEBAPP_URL (or GOOGLE_APPS_SCRIPT_URL).
+5. In Apps Script Project Settings > Script properties, copy LEADS_SHARED_SECRET
+   into the website host's private server environment variable of the same name.
+   Use WEBAPP_URL or GOOGLE_APPS_SCRIPT_URL for the /exec URL. For local development these go in
+   the ignored .env.local file. Never use NEXT_PUBLIC_ prefixes or commit secrets.
+   Do not paste the secret into chat; only the /exec URL is needed here.
+
+Website behavior now implemented:
+- Same-origin /api/leads validates input and forwards the server-only secret.
+- Both forms await confirmed saving before redirecting; failures allow retry.
+- Signed receipt is consumed on the thank-you page; leadId is the Ads transaction_id.
+- Tests use mocked Google requests. No real lead has been submitted to this sheet.
+- Deploy the website and verify live saving after setting hosting env variables.
+  A GitHub push alone does not prove the production site deployed successfully.
+
+Google web app deployment guide:
+https://developers.google.com/apps-script/guides/web

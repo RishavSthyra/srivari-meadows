@@ -10,7 +10,8 @@ const digest=async p=>createHash('sha256').update(await fs.readFile(p)).digest('
 let assets=0;
 for(const [file,expected] of Object.entries(hashes)) {
   assert.equal(await digest(path.join(source,file)),expected,`Source changed: ${file}`);
-  if(/^(images|css)\//.test(file)||file==='js/meadow.js') {
+  // Browser JS now uses confirmed server-side lead delivery; visuals stay exact.
+  if(/^(images|css)\//.test(file)) {
     assert.equal(await digest(path.join(root,'public',file)),expected,`Asset changed: ${file}`);
     assets++;
   }

@@ -26,7 +26,10 @@ const reference=http.createServer(async(req,res)=>{
   } catch {res.writeHead(404);res.end();}
 });
 await new Promise((resolve,reject)=>{reference.once('error',reject);reference.listen(3017,'127.0.0.1',resolve);});
-const next=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3016','-H','127.0.0.1'],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});
+const next=spawn(process.execPath,['--import','./tests/mock-google.mjs','node_modules/next/dist/bin/next','start','-p','3016','-H','127.0.0.1'],{
+  cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe'],
+  env:{...process.env,GOOGLE_APPS_SCRIPT_URL:'https://script.google.com/macros/s/local-test-only/exec',LEADS_SHARED_SECRET:'browser-test-secret-not-real-1234567890'}
+});
 let log=''; next.stdout.on('data',d=>log+=d);next.stderr.on('data',d=>log+=d);
 const results=[], errors=[], submissions=[];
 let browser;
@@ -35,7 +38,10 @@ async function context(width=1440) {
   ctx.setDefaultTimeout(12000);
   await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url());
-    if(['127.0.0.1','localhost'].includes(url.hostname)) return route.continue();
+    if(['127.0.0.1','localhost'].includes(url.hostname)) {
+      if(url.pathname==='/api/leads' && route.request().method()==='POST') submissions.push(JSON.parse(route.request().postData()));
+      return route.continue();
+    }
     // Cached CSS uses /vendor font URLs. On the original site those resolve
     // against the CDN origin, so serve the same font bytes there as locally.
     if(/^\/vendor\/[a-f0-9]{16}\.(woff2?|ttf|bin)$/.test(url.pathname))
@@ -51,13 +57,14 @@ async function context(width=1440) {
   });
   return ctx;
 }
-async function ads(page) {
+async function ads(page, expectedLeadId=null) {
   await page.waitForFunction(()=>window.__srivariAdsStarted);
+  if(new URL(page.url()).pathname==='/thankyou.html') await page.evaluate(()=>window.__srivariConfirmation);
   const commands=await page.evaluate(()=>window.dataLayer.filter(x=>typeof x.length==='number').map(x=>Array.from(x)));
   assert.equal(commands.filter(x=>x[0]==='config'&&x[1]==='AW-18615233400').length,1);
   const events=commands.filter(x=>x[0]==='event'&&x[1]==='conversion');
-  assert.equal(events.length,new URL(page.url()).pathname==='/thankyou.html'?1:0);
-  if(events.length) assert.deepEqual(events[0][2],{send_to:'AW-18615233400/o6mtCPnp1sUdEPjWt6xF',value:1,currency:'INR'});
+  assert.equal(events.length,expectedLeadId?1:0);
+  if(events.length) assert.deepEqual(events[0][2],{send_to:'AW-18615233400/o6mtCPnp1sUdEPjWt6xF',value:1,currency:'INR',transaction_id:expectedLeadId});
   await expect(page.locator('script[src*="gtag/js?id=AW-18615233400"]')).toHaveCount(1);
   await expect(page.locator('script[src*="gtm.js?id=GTM-PKZPFWBT"]')).toHaveCount(1);
 }
@@ -154,9 +161,16 @@ try {
   assert.equal(submissions.length,0);
   await page.locator('#m_phone').fill('9876543210');
   await page.locator('#enquireForm [type="submit"]').click();
-  await page.waitForURL('**/thankyou.html');await ads(page);
+  await expect(page.locator('#enquireForm .submission-error')).toBeVisible();
+  await expect(page.locator('#enquireForm [type="submit"]')).toBeEnabled();
+  assert.equal(new URL(page.url()).pathname,'/');await ads(page);
   assert.equal(submissions.length,1);
-  assert.deepEqual(submissions[0],{name:'Migration Test',email:'test@example.com',phone:'9876543210',looking:'East Facing Villa',utm_source:'local-test',utm_medium:'test',utm_network:'search',utm_campaign:'migration',utm_adgroup:'group',utm_ad:'ad',utm_term:'villas',utm_search:'meadows'});
+  await page.locator('#enquireForm [type="submit"]').click();
+  await page.waitForURL('**/thankyou.html');await ads(page,submissions[0].leadId);
+  assert.equal(submissions.length,2);assert.equal(submissions[0].leadId,submissions[1].leadId);
+  const {leadId,...submitted}=submissions[0];assert.ok(leadId);
+  assert.deepEqual(submitted,{name:'Migration Test',email:'test@example.com',phone:'9876543210',looking:'East Facing Villa',utm_source:'local-test',utm_medium:'test',utm_network:'search',utm_campaign:'migration',utm_adgroup:'group',utm_ad:'ad',utm_term:'villas',utm_search:'meadows'});
+  await page.reload();await ads(page); // Consumed receipt: reload must not convert.
 
   await ready(page,'http://127.0.0.1:3016/'+utm);
   await page.locator('[name="seb_name"]').fill('Sticky Test');
@@ -168,8 +182,14 @@ try {
   await page.locator('[name="seb_phone"]').fill('9876543210');
   await page.locator('[name="seb_looking"]').selectOption({label:'West Facing Villa'});
   await page.locator('.seb-submit').click();
-  await page.waitForURL('**/thankyou.html');await ads(page);
-  assert.equal(submissions.length,2);assert.equal(submissions[1].source,'Sticky Bar');assert.equal(submissions[1].email,'');assert.equal(submissions[1].utm_source,'local-test');
+  await expect(page.locator('#stickyEnquireForm .submission-error')).toBeVisible();
+  await expect(page.locator('.seb-submit')).toBeEnabled();
+  assert.equal(new URL(page.url()).pathname,'/');await ads(page);
+  await page.locator('.seb-submit').click();
+  await page.waitForURL('**/thankyou.html');await ads(page,submissions[2].leadId);
+  assert.equal(submissions.length,4);assert.equal(submissions[2].leadId,submissions[3].leadId);
+  assert.equal(submissions[2].source,'Sticky Bar');assert.equal(submissions[2].email,'');assert.equal(submissions[2].utm_source,'local-test');
+  await page.reload();await ads(page);
 
   await ready(page,'http://127.0.0.1:3016/');
   await page.locator('.fp-tab[data-main="west"]').click();

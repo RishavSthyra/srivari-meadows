@@ -90,7 +90,6 @@ $(function () {
     }
 
     var $btn = $form.find('.seb-submit');
-    $btn.prop('disabled', true).html('Sending… <i class="fas fa-spinner fa-spin"></i>');
 
     var payload = Object.assign({
       name:    name,
@@ -100,14 +99,7 @@ $(function () {
       source:  'Sticky Bar'
     }, getUTMParams());
 
-    fetch(GAS_URL, {
-      method:  'POST',
-      mode:    'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body:    JSON.stringify(payload)
-    }).finally(function () {
-      window.location.href = 'thankyou.html';
-    });
+    submitSrivariEnquiry($form, $btn, payload, 'thankyou.html');
   });
 
   /* ============================================

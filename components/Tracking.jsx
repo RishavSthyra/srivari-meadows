@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
-import { ADS_ID, GTM_ID, initializeTracking } from '../lib/tracking.mjs';
+import { ADS_ID, GTM_ID, initializeTracking, confirmSavedLead } from '../lib/tracking.mjs';
 
 export default function Tracking() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     initializeTracking(window);
+    confirmSavedLead(window);
     setReady(true);
   }, []);
   if (!ready) return null;

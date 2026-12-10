@@ -2,7 +2,45 @@ function srivariWhenLoaded(callback) { if (document.readyState === 'complete') c
 /* Vara Prasad Constructions — Editorial Scripts */
 
 /* ── Shared globals (available to all page scripts) ─────── */
-var GAS_URL = 'https://script.google.com/macros/s/AKfycbwfaKQfVDwplaQimQAbBrI03s9zr7szWRFiTx6eOIMDklYjmmd58vKY9vCyD8b_Elwo/exec';
+async function submitSrivariEnquiry($form, $btn, payload, redirect) {
+  if ($form.data('srivariSending')) return;
+  $form.data('srivariSending', true);
+  var original = $btn.html();
+  var $error = $form.find('.submission-error');
+  if (!$error.length) {
+    $error = $('<div class="submission-error" role="alert" tabindex="-1"></div>')
+      .css({ color: '#a32020', background: '#fff4f4', padding: '10px', marginTop: '10px', width: '100%', flexBasis: '100%', fontSize: '14px' })
+      .appendTo($form);
+  }
+  $error.hide().text('');
+  $btn.prop('disabled', true).text('Sending...');
+  try {
+    // Keep the same ID when retrying an unchanged submission after a timeout.
+    var signature = JSON.stringify(payload);
+    var pending = $form.data('srivariPending');
+    if (!pending || pending.signature !== signature) {
+      pending = { signature: signature, leadId: crypto.randomUUID() };
+      $form.data('srivariPending', pending);
+    }
+    var response = await fetch('/api/leads', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({}, payload, { leadId: pending.leadId })),
+      signal: AbortSignal.timeout(25000)
+    });
+    var result = await response.json();
+    if (!response.ok || result.ok !== true || result.leadId !== pending.leadId) {
+      throw new Error(result.error || 'We could not confirm your enquiry was saved. Please try again.');
+    }
+    window.location.href = redirect;
+  } catch (error) {
+    $error.text(error.name === 'TimeoutError' || error instanceof TypeError
+      ? 'We could not confirm your enquiry was saved. Please check your connection and try again.'
+      : error.message).show().trigger('focus');
+    $btn.prop('disabled', false).html(original);
+    $form.data('srivariSending', false);
+  }
+}
 
 /* ── Clean URL → section scroll ─────────────────────────────
    Handles paths like /specifications, /gallery, /location etc.
@@ -255,8 +293,6 @@ $(function () {
     if (!validateEnquireForm($form)) return;
 
     const $btn = $form.find('button[type="submit"]');
-    const original = $btn.html();
-    $btn.prop('disabled', true).html('Sending… <i class="fas fa-spinner fa-spin"></i>');
 
     const payload = Object.assign({
       name:    $form.find('[name="name"]').val().trim(),
@@ -267,15 +303,7 @@ $(function () {
 
     const redirect = $form.data('redirect') || 'thankyou.html';
 
-    fetch(GAS_URL, {
-      method:  'POST',
-      mode:    'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body:    JSON.stringify(payload)
-    })
-    .finally(() => {
-      window.location.href = redirect;
-    });
+    submitSrivariEnquiry($form, $btn, payload, redirect);
   });
 
 });
