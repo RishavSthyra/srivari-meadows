@@ -33,7 +33,7 @@ Node.js 20.9+ is required. Tested with Node 24 and Next.js 16.5.1.
 - Clean section links such as `/gallery`, `/features` and `/specifications`,
   including direct visits and reloads (replacing the original Apache rewrites).
 - Enquiry modal and sticky callback form, validation, UTM fields and redirects.
-- Original Google Tag Manager container **GTM-PKZPFWBT**.
+- Requested Google Ads tag **AW-18615233400** (legacy GTM removed).
 
 `public/images` and `public/css` are byte-for-byte source copies. The original
 frontend libraries and fonts have been downloaded to `public/vendor` without
@@ -98,9 +98,10 @@ Ads deduplication if the same save is retried. Failed saves never issue a receip
 The receipt is not a lead-data cookie: it contains only a random ID and expiry.
 Both websites intentionally report to the same conversion action.
 
-The original Srivari GTM container is preserved, not replaced with the unrelated
-container IDs from the other site. After deployment, check Google Tag Assistant
-and the GTM container for any separately configured duplicate conversion event.
+The original Srivari GTM loader and all three noscript iframe fallbacks have been
+removed. Only the requested Ads tag is loaded directly by the site. Existing
+confirmed-save conversion tracking is preserved. After deployment, check Google
+Tag Assistant for any additional destinations configured within Google's tag settings.
 Local tests verify the queued commands, not live receipt in the Google Ads account.
 
 ## Structure and checks
@@ -121,6 +122,8 @@ npm audit
 Browser checks require Chrome at its standard Windows location and free ports
 3016/3017. They compare all three pages at 390, 768 and 1440 pixels, test forms,
 UTMs, menus, floor plans, gallery/lightbox, accordions and clean section routes.
+If the original reference folder is not next to this checkout, set
+`SRIVARI_SOURCE_DIR` to its `public_html` folder before running browser/source checks.
 Browser tests run the real Next.js API routes and cookies, with Apps Script mocked
 by a test-process-only preload and Google tracking blocked in the browser. They
 cover failed saves, retries, a lost response after saving, and thank-you reloads.

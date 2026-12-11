@@ -9,7 +9,7 @@ import {PNG} from 'pngjs';
 import pixelmatch from 'pixelmatch';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const source=path.resolve(root,'../Srivarimeadows_web/public_html');
+const source=path.resolve(process.env.SRIVARI_SOURCE_DIR || path.join(root,'../Srivarimeadows_web/public_html'));
 const output=path.join(root,'test-results');
 await fs.mkdir(output,{recursive:true});
 const vendors=JSON.parse(await fs.readFile(path.join(root,'scripts/vendor-manifest.json'),'utf8'));
@@ -66,7 +66,8 @@ async function ads(page, expectedLeadId=null) {
   assert.equal(events.length,expectedLeadId?1:0);
   if(events.length) assert.deepEqual(events[0][2],{send_to:'AW-18615233400/o6mtCPnp1sUdEPjWt6xF',value:1,currency:'INR',transaction_id:expectedLeadId});
   await expect(page.locator('script[src*="gtag/js?id=AW-18615233400"]')).toHaveCount(1);
-  await expect(page.locator('script[src*="gtm.js?id=GTM-PKZPFWBT"]')).toHaveCount(1);
+  await expect(page.locator('script[src*="googletagmanager.com/gtm.js"], iframe[src*="googletagmanager.com/ns.html"]')).toHaveCount(0);
+  assert.equal(commands.filter(x=>x[0]==='config').length,1);
 }
 async function ready(page,url) {
   const res=await page.goto(url,{waitUntil:'load'});assert.equal(res.status(),200,url);

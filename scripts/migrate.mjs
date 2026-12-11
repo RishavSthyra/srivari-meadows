@@ -86,6 +86,8 @@ function jsx(node) {
   if(node.nodeName==='#text') return `{${JSON.stringify(node.value)}}`;
   if(!node.tagName) return (node.childNodes||[]).map(jsx).join('');
   if(node.tagName==='script') return '';
+  // Tracking is managed by Tracking.jsx; do not restore legacy GTM fallbacks.
+  if(node.tagName==='noscript' && all(node,'iframe').some(n=>(attrs(n).src||'').includes('googletagmanager.com/ns.html'))) return '';
   const a=attrs(node);
   // The source references a nonexistent stylesheet on the thank-you page.
   // Omit that failed request; its inline CSS already supplies the original look.

@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initializeTracking, confirmSavedLead, ADS_ID, GTM_ID, CONVERSION} from '../lib/tracking.mjs';
+import {initializeTracking, confirmSavedLead, ADS_ID, CONVERSION} from '../lib/tracking.mjs';
 const browser=pathname=>({location:{pathname}});
 const commands=w=>w.dataLayer.filter(x=>typeof x.length==='number').map(x=>Array.from(x));
-test('same Ads ID and conversion label; original Srivari GTM retained',()=>{
+test('requested Ads ID and conversion label are preserved',()=>{
   assert.equal(ADS_ID,'AW-18615233400');
-  assert.equal(GTM_ID,'GTM-PKZPFWBT');
   assert.deepEqual(CONVERSION,{send_to:'AW-18615233400/o6mtCPnp1sUdEPjWt6xF',value:1,currency:'INR'});
 });
 test('initialize once per document and preserve existing dataLayer',()=>{
   const w=browser('/'); const existing={event:'existing'}; w.dataLayer=[existing];
   initializeTracking(w); initializeTracking(w);
   assert.equal(w.dataLayer[0],existing);
-  assert.equal(w.dataLayer.filter(x=>x.event==='gtm.js').length,1);
+  assert.equal(w.dataLayer.filter(x=>x.event==='gtm.js').length,0);
   assert.equal(commands(w).filter(x=>x[0]==='config').length,1);
   assert.equal(commands(w).filter(x=>x[0]==='event').length,0);
 });
