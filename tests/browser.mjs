@@ -1,5 +1,7 @@
 import {chromium, expect} from '@playwright/test';
 import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {verifyVillaPlans} from './villa-plans-browser.mjs';
 import path from 'node:path';
 import http from 'node:http';
 import {spawn} from 'node:child_process';
@@ -33,8 +35,8 @@ const next=spawn(process.execPath,['--import','./tests/mock-google.mjs','node_mo
 let log=''; next.stdout.on('data',d=>log+=d);next.stderr.on('data',d=>log+=d);
 const results=[], errors=[], submissions=[];
 let browser;
-async function context(width=1440) {
-  const ctx=await browser.newContext({viewport:{width,height:900}});
+async function context(width=1440,height=900) {
+  const ctx=await browser.newContext({viewport:{width,height}});
   ctx.setDefaultTimeout(12000);
   await ctx.route('**/*',async route=>{
     const url=new URL(route.request().url());
@@ -83,6 +85,8 @@ async function normalise(page) {
   await page.bringToFront();
   await page.addStyleTag({content:'html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:0.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}'});
   await page.evaluate(async()=>{
+    // This section was intentionally redesigned; compare the unchanged site.
+    document.querySelector('#floor-plans')?.remove();
     await document.fonts.ready;
     document.querySelectorAll('.swiper').forEach(el=>{
       el.swiper?.autoplay?.stop();
@@ -116,7 +120,16 @@ try {
   }
   assert.ok(live,'Next server ready');
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
-  for(const width of [390,768,1440]) {
+  for(const [width,height] of [[320,568],[360,640],[390,844],[430,932],[768,1024],[844,390],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440]]) {
+    const ctx=await context(width,height), page=await ctx.newPage();
+    page.on('pageerror', e=>errors.push(e.message));
+    await ready(page,'http://127.0.0.1:3016/floor-plans');
+    await verifyVillaPlans(page,width,output);
+    await ctx.close();
+  }
+  const hasReference=existsSync(path.join(source,'index.html'));
+  if(!hasReference) console.log('Original source folder unavailable: migration pixel comparison skipped. Current UI and all interaction tests still run.');
+  if(hasReference) for(const width of [390,768,1440]) {
     const ctx=await context(width);const original=await ctx.newPage(), migrated=await ctx.newPage();
     migrated.on('pageerror',e=>errors.push(e.message));
     for(const route of ['/','/privacy-policy.html','/thankyou.html']) {
@@ -193,10 +206,8 @@ try {
   await page.reload();await ads(page);
 
   await ready(page,'http://127.0.0.1:3016/');
-  await page.locator('.fp-tab[data-main="west"]').click();
-  await expect(page.locator('.fp-panel[data-main="west"]')).toHaveClass(/active/);
-  await page.locator('.fp-tab[data-sub="west-1"]').click();
-  await expect(page.locator('.fp-panel[data-sub="west-1"]')).toHaveClass(/active/);
+  await page.getByRole('tab',{name:/West Villa/}).click();
+  await expect(page.locator('#villa-plan-panel')).toHaveAttribute('aria-labelledby','villa-tab-west');
   await page.locator('[data-bs-target="#sp2"]').click();
   await expect(page.locator('#sp2')).toHaveClass(/show/);
   await page.locator('#master-plan .glightbox').click();

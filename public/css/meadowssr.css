@@ -104,6 +104,11 @@ p,a,span,.fp-tab{
 }
 .mm-contact a:hover { color: #fff; }
 
+/* Long contact addresses must wrap on narrow phones, not widen the page. */
+@media (max-width: 575px) {
+  .proj-body a[href^="mailto:"] { overflow-wrap: anywhere; }
+}
+
 /* ============================================
    SECTION TOC — sticky vertical nav
    ============================================ */

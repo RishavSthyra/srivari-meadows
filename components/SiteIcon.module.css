@@ -1,0 +1,2 @@
+.icon { display: inline-flex; width: 1em; height: 1em; align-items: center; justify-content: center; vertical-align: -.12em; font-style: normal; flex-shrink: 0; pointer-events: none; }
+.icon > svg { display: block; width: 100%; height: 100%; }
