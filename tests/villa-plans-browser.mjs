@@ -12,7 +12,7 @@ export async function verifyVillaPlans(page,width,output) {
   await expect(indicator).toHaveCount(1);
   const originalIndicator=await indicator.elementHandle();
   for(const [name,plot,area] of [
-    ['East Villa','300','4,254'],['East Premium Villa','350','5,000'],['West Villa','300','4,264']
+    ['East Villa','300','4,254'],['East Premium Villa','350','4,800'],['West Villa','300','4,264']
   ]) {
     const tab=section.getByRole('tab',{name:new RegExp(name)});
     await tab.click();

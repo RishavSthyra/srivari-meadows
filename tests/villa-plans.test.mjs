@@ -6,7 +6,7 @@ import { villaPlans } from '../lib/villa-plans.mjs';
 test('villa options use distinct brochure plans and matching dimensions', () => {
   assert.deepEqual(villaPlans.map(({name,plot,area,placeholder}) => ({name,plot,area,placeholder})), [
     {name:'East Villa',plot:'300',area:'4,254',placeholder:false},
-    {name:'East Premium Villa',plot:'350',area:'5,000',placeholder:false},
+    {name:'East Premium Villa',plot:'350',area:'4,800',placeholder:false},
     {name:'West Villa',plot:'300',area:'4,264',placeholder:false},
   ]);
   assert.equal(new Set(villaPlans.map(villa=>villa.image)).size,3);

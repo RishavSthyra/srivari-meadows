@@ -6,7 +6,7 @@ The homepage floor-plan section is a React component in `components/VillaPlans.j
 
 All three villas now use their own drawings extracted from page 3 of the supplied `Srivari Meadows_Folder.pdf`. The original drawing pixels were preserved when adding the left information panel and PDF-verified compass. No AI-generated drawings are used. PNG masters and the deterministic composition/encoding scripts remain in `C:/Users/HP/Downloads/Srivari-floor-plans`.
 
-The brochure sizes are East 300 sq.yd. / 4,254 sq.ft.; East Premium 350 sq.yd. / 5,000 sq.ft.; West 300 sq.yd. / 4,264 sq.ft. The Premium value supersedes the old 4,800 sq.ft. placeholder.
+The displayed sizes are East 300 sq.yd. / 4,254 sq.ft.; East Premium 350 sq.yd. / 4,800 sq.ft.; West 300 sq.yd. / 4,264 sq.ft. The owner corrected Premium's area to 4,800 sq.ft.; this overrides the brochure's 5,000 sq.ft. in both the image sidebar and website text. The drawings are unchanged.
 
 Files under `public/images/floor-plans` use AVIF with 4:4:4 chroma and effort 6: full-size quality 65, 1800px and 900px quality 60. Full-size files are 154-165 KiB each; 1800px previews 59-64 KiB; 900px previews 22-23 KiB. Responsive srcset and lazy loading keep previews light; the full-size viewer image mounts only when opened. Original image dimensions preserve aspect ratio. Encoding is lossy, while the unmodified PNG masters remain available.
 
